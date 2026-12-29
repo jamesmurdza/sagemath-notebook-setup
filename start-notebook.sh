@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 # Launches the Jupyter Notebook server in the background, rooted at ./notebooks,
-# with the SageMath kernel available. Safe to re-run (restarts any existing server).
+# using the pinned SageMath 10.7 environment created by ./setup.sh.
+# Safe to re-run (restarts any existing server).
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NOTEBOOK_DIR="$PROJECT_DIR/notebooks"
 LOG_DIR="/tmp/logs"
 PORT="${JUPYTER_PORT:-8888}"
+MAMBA_ROOT_PREFIX="${MAMBA_ROOT_PREFIX:-$HOME/.local/share/mamba_root}"
+MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
+ENV_NAME="sage107"
 
 mkdir -p "$NOTEBOOK_DIR" "$LOG_DIR"
+
+if [ ! -x "$MICROMAMBA_BIN" ]; then
+  echo "micromamba not found at $MICROMAMBA_BIN -- run ./setup.sh first." >&2
+  exit 1
+fi
 
 # Stop any previously running instance.
 pkill -f "jupyter-notebook" 2>/dev/null || true
 sleep 1
 
 cd "$NOTEBOOK_DIR"
-nohup jupyter notebook \
+nohup "$MICROMAMBA_BIN" run -r "$MAMBA_ROOT_PREFIX" -n "$ENV_NAME" jupyter notebook \
   --ip=0.0.0.0 \
   --port="$PORT" \
   --no-browser \
