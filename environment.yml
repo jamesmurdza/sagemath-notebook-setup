@@ -1,0 +1,11 @@
+name: sage107
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - sage=10.7
+  # Pinned below the mpmath 1.4.x line: mpmath 1.4.x's Bessel-function code
+  # path hits an `assert type(man) == MPZ` crash against gmpy2 2.2.x in this
+  # dependency combination (e.g. plotting/root-finding on bessel_Y). See
+  # README.md for details. Don't bump this without re-testing Sheet 2.4.
+  - mpmath<1.4
